@@ -189,3 +189,16 @@ export const STAGE_DEFS = [
     },
   },
 ];
+
+export function createStageInstance(stageIndex, worldWidth, worldHeight) {
+  const def = STAGE_DEFS[stageIndex];
+  const entities = def.buildEntities(worldWidth, worldHeight);
+  const player = new Player(def.spawn.x, def.spawn.y);
+
+  return {
+    def,
+    platforms: def.platforms,
+    player,
+    ...entities,
+  };
+}
