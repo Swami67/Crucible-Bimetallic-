@@ -25,7 +25,63 @@ export const STAGE_DEFS = [
       const s1 = new MoltenStream({ id: "s1", x: 278, y: 152, w: 24, h: 138, heatRate: 125, active: false });
       const s2 = new MoltenStream({ id: "s2", x: 805, y: 152, w: 24, h: 138, heatRate: 145, active: true });
 
-      return { streams: [s1, s2], mechanisms: [], levers: [], crusts: [], water: null };
+      const mechanisms = [
+        new BimetallicMechanism({
+          id: "m1",
+          anchorX: 212,
+          anchorY: 218,
+          side: 1,
+          minTemp: 380,
+          maxTemp: 465,
+          stream: s1,
+          label: "LATCH A",
+        }),
+        new BimetallicMechanism({
+          id: "m2",
+          anchorX: 738,
+          anchorY: 218,
+          side: 1,
+          minTemp: 430,
+          maxTemp: 510,
+          stream: s2,
+          label: "LATCH B",
+        }),
+      ];
+
+      const levers = [
+        new ControlLever({
+          id: "l1",
+          x: 470,
+          y: 492,
+          kind: "slag_gate",
+          label: "SLAG GATE A",
+          targetStreams: [s1],
+          initialOn: false,
+        }),
+        new ControlLever({
+          id: "l2",
+          x: 560,
+          y: 345,
+          kind: "drain",
+          label: "DRAIN VALVE",
+          initialOn: false,
+        }),
+      ];
+
+      const crusts = [
+        new SlagCrust({ x: 395, y: 345, w: 56, mode: "static" }),
+        new SlagCrust({ x: 175, y: 410, w: 54, mode: "cycling", cycleDuration: 7.0, phaseOffset: 1.0 }),
+        new SlagCrust({ x: 610, y: 492, w: 62, mode: "cycling", cycleDuration: 6.5, phaseOffset: 3.1 }),
+      ];
+
+      const water = new WaterSystem({
+        worldWidth,
+        worldHeight,
+        surgeInterval: this.surgeInterval,
+        waterStages: this.waterStages,
+      });
+
+      return { streams: [s1, s2], mechanisms, levers, crusts, water };
     },
   },
 ];
