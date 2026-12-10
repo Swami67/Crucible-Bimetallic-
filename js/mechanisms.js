@@ -167,4 +167,88 @@ export class BimetallicMechanism {
     }
   }
 
+  render(ctx) {
+    ctx.save();
+
+    // 1. Anchor pedestal / circuit housing
+    ctx.fillStyle = "#524640";
+    ctx.fillRect(this.anchorX - 12, this.anchorY - 12, 24, 24);
+    ctx.strokeStyle = "#8a776b";
+    ctx.lineWidth = 2;
+    ctx.strokeRect(this.anchorX - 12, this.anchorY - 12, 24, 24);
+
+    // 2. Contact pin / Circuit Latch target above the strip
+    const latchX = this.anchorX + this.side * (this.length * 0.72);
+    const latchY = this.anchorY - 46;
+
+    // Latch wire & housing
+    ctx.strokeStyle = this.tripped ? "#46e88c" : "#6c5d54";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.moveTo(latchX, latchY - 18);
+    ctx.lineTo(latchX, latchY);
+    ctx.stroke();
+
+    // Latch indicator bulb
+    ctx.beginPath();
+    ctx.arc(latchX, latchY, 9, 0, Math.PI * 2);
+    if (this.tripped) {
+      ctx.fillStyle = "#46e88c";
+    } else if (this.inThreshold) {
+      ctx.fillStyle = "#ffe066";
+    } else if (this.isOverheated) {
+      ctx.fillStyle = "#ff4d4d";
+    } else {
+      ctx.fillStyle = "#332a26";
+    }
+    ctx.fill();
+    ctx.strokeStyle = "#d9c6b4";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // 3. Bimetallic curved strip:
+    //    Retracted angle points slightly down/away; Bent angle extends across the slag stream.
+    //    Thermal expansion adds an upward curve toward the circuit latch!
+    const thermalRatio = Math.min(1, Math.max(0, (this.temp - AMBIENT_TEMP) / (this.maxTemp - AMBIENT_TEMP)));
+    const tipX =
+      this.anchorX +
+      this.side * (24 + this.bendProgress * (this.length - 24));
+    const tipY =
+      this.anchorY +
+      (1 - this.bendProgress) * 32 -
+      thermalRatio * 34;
+
+    const ctrlX = (this.anchorX + tipX) * 0.5;
+    const ctrlY = Math.min(this.anchorY, tipY) - 10 - thermalRatio * 18;
+
+    // Strip color shifts from cool steel -> amber -> bright gold/red as it heats
+    let stripColor = "#9aa7b2";
+    if (this.tripped) {
+      stripColor = "#46e88c";
+    } else if (this.isOverheated) {
+      stripColor = "#ff453a";
+    } else if (this.inThreshold) {
+      stripColor = "#ffd644";
+    } else if (this.temp > 200) {
+      stripColor = "#ff9642";
+    }
+
+    // Outer brass/steel bimetallic double-layer look
+    ctx.strokeStyle = "#4a535c";
+    ctx.lineWidth = 9;
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    ctx.moveTo(this.anchorX, this.anchorY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+    ctx.stroke();
+
+    ctx.strokeStyle = stripColor;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(this.anchorX, this.anchorY);
+    ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
+    ctx.stroke();
+
+    ctx.restore();
+  }
 }
