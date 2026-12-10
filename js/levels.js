@@ -84,4 +84,27 @@ export const STAGE_DEFS = [
       return { streams: [s1, s2], mechanisms, levers, crusts, water };
     },
   },
+  {
+    number: 2,
+    name: "Smelting Hall Omega",
+    subtitle: "Crucible Core",
+    hint: "3 tight latches & 2 lower slag gates! Watch cooling crusts and time the 10s surges.",
+    spawn: { x: 466, y: 450 },
+    waterStages: [528, 464, 392, 312, 222],
+    surgeInterval: 10.0,
+    platforms: [
+      { x: 0, y: 496, w: 960, h: 44 },     // Foundry floor
+      { x: 40, y: 416, w: 195, h: 16 },    // Lower-left catwalk
+      { x: 355, y: 416, w: 250, h: 16 },   // Lower-center platform
+      { x: 725, y: 416, w: 195, h: 16 },   // Lower-right catwalk (Gate B)
+      { x: 145, y: 332, w: 230, h: 16 },   // Mid-left wing (Drain Valve)
+      { x: 585, y: 332, w: 230, h: 16 },   // Mid-right wing
+      { x: 35, y: 248, w: 215, h: 16 },    // Core Upper-Left
+      { x: 365, y: 248, w: 230, h: 16 },   // Core Crown Center
+      { x: 710, y: 248, w: 215, h: 16 },   // Core Upper-Right
+    ],
+    buildEntities(worldWidth, worldHeight) {
+      return { streams: [], mechanisms: [], levers: [], crusts: [], water: null };
+    },
+  },
 ];
