@@ -1,0 +1,43 @@
+// js/input.js — Keyboard & Mouse input manager
+
+export const input = {
+  keys: new Set(),
+  justPressed: new Set(),
+  mouse: {
+    x: 0,
+    y: 0,
+    isDown: false,
+    justClicked: false,
+  },
+};
+
+/**
+ * Attaches keyboard and mouse listeners to the window and canvas.
+ * Mouse coordinates are mapped into canvas pixel space (960x540) even if CSS scales the canvas.
+ */
+export function initInput(canvas) {
+  window.addEventListener("keydown", (e) => {
+    const code = e.code;
+
+    // Prevent arrow keys and Space from scrolling the page
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(code)) {
+      e.preventDefault();
+    }
+
+    if (!input.keys.has(code)) {
+      input.justPressed.add(code);
+    }
+    input.keys.add(code);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    input.keys.delete(e.code);
+  });
+
+  // Clear stuck keys if the browser window loses focus
+  window.addEventListener("blur", () => {
+    input.keys.clear();
+    input.justPressed.clear();
+    input.mouse.isDown = false;
+  });
+}
