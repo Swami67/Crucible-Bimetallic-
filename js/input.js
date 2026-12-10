@@ -40,4 +40,26 @@ export function initInput(canvas) {
     input.justPressed.clear();
     input.mouse.isDown = false;
   });
+
+  const updateMousePos = (e) => {
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+    input.mouse.x = (e.clientX - rect.left) * scaleX;
+    input.mouse.y = (e.clientY - rect.top) * scaleY;
+  };
+
+  canvas.addEventListener("mousemove", updateMousePos);
+
+  canvas.addEventListener("mousedown", (e) => {
+    if (e.button !== 0) return;
+    updateMousePos(e);
+    input.mouse.isDown = true;
+    input.mouse.justClicked = true;
+  });
+
+  window.addEventListener("mouseup", (e) => {
+    if (e.button !== 0) return;
+    input.mouse.isDown = false;
+  });
 }
