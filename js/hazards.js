@@ -196,4 +196,80 @@ export class ControlLever {
     return null;
   }
 
+  update(dt, player, waterSystem) {
+    if (this.cooldown > 0) {
+      this.cooldown = Math.max(0, this.cooldown - dt);
+    }
+
+    // Submerged once water rises over the lever handle
+    this.isSubmerged = waterSystem.isPointSubmerged(this.y - 18);
+    this.isPlayerNear =
+      !this.isSubmerged &&
+      dist(player.centerX, player.centerY, this.x, this.y - 18) <= 78;
+  }
+
+  render(ctx) {
+    ctx.save();
+
+    // Pedestal base
+    ctx.fillStyle = this.isSubmerged ? "#2c3d4d" : "#4e433c";
+    ctx.fillRect(this.x - 16, this.y - 10, 32, 10);
+
+    // Lever shaft angle
+    const angle = this.isOn ? 0.55 : -0.55;
+    const handleX = this.x + Math.sin(angle) * 28;
+    const handleY = this.y - 10 - Math.cos(angle) * 28;
+
+    ctx.strokeStyle = this.isSubmerged ? "#6888a6" : "#b8c2cc";
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y - 8);
+    ctx.lineTo(handleX, handleY);
+    ctx.stroke();
+
+    // Handle grip color by kind & state
+    let gripColor = "#ff9c42";
+    if (this.isSubmerged) {
+      gripColor = "#4e7699";
+    } else if (this.kind === "drain") {
+      gripColor = this.cooldown > 0 ? "#4c7a99" : "#42d4ff";
+    } else {
+      gripColor = this.isOn ? "#57f287" : "#ff8c3a";
+    }
+
+    ctx.beginPath();
+    ctx.arc(handleX, handleY, 7, 0, Math.PI * 2);
+    ctx.fillStyle = gripColor;
+    ctx.fill();
+    ctx.strokeStyle = "#1d1815";
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+
+    // Label & status
+    ctx.textAlign = "center";
+    ctx.font = "bold 10px monospace";
+    if (this.isSubmerged) {
+      ctx.fillStyle = "#88d0ff";
+      ctx.fillText(`${this.label} (SUBMERGED)`, this.x, this.y - 44);
+    } else {
+      ctx.fillStyle = this.kind === "drain" ? "#7be3ff" : this.isOn ? "#7bf7a4" : "#ffd28a";
+      const stateTag =
+        this.kind === "drain"
+          ? this.cooldown > 0
+            ? "PUMPING..."
+            : "DRAIN PUMP"
+          : this.isOn
+          ? "FLOW ON"
+          : "FLOW OFF";
+      ctx.fillText(`${this.label}: ${stateTag}`, this.x, this.y - 44);
+    }
+
+    if (this.isPlayerNear && this.cooldown <= 0) {
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#ffe08a";
+      ctx.fillText("[E / Click] Pull Lever", this.x, this.y - 58);
+    }
+
+    ctx.restore();
+  }
 }
