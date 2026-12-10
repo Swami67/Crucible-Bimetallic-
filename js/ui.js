@@ -141,5 +141,34 @@ export function renderOverlay(ctx, { width, height, mode, stageDef, loseReason, 
     ctx.font = "bold 17px monospace";
     ctx.fillText("[PRESS SPACE / ENTER OR CLICK FOR STAGE 2]", cx, py + 225);
   } else if (mode === "win") {
+    ctx.fillStyle = "#57f287";
+    ctx.font = "bold 30px 'Segoe UI', sans-serif";
+    ctx.fillText("FOUNDRY STABILIZED — YOU WIN!", cx, py + 68);
+
+    ctx.fillStyle = "#e6d8ca";
+    ctx.font = "16px 'Segoe UI', sans-serif";
+    ctx.fillText("Both smelting hall stages completed with all circuit latches tripped.", cx, py + 118);
+
+    ctx.fillStyle = "#ffd27d";
+    ctx.font = "bold 20px monospace";
+    ctx.fillText(`TOTAL TIME: ${totalTime.toFixed(1)}s`, cx, py + 166);
+
+    ctx.fillStyle = "#57f287";
+    ctx.font = "bold 16px monospace";
+    ctx.fillText("[PRESS R / SPACE OR CLICK TO PLAY AGAIN]", cx, py + 232);
+  } else if (mode === "lose") {
+    ctx.fillStyle = "#ff5252";
+    ctx.font = "bold 30px 'Segoe UI', sans-serif";
+    ctx.fillText("SMELTING HALL FAILURE", cx, py + 68);
+
+    ctx.fillStyle = "#f4e8d8";
+    ctx.font = "16px 'Segoe UI', sans-serif";
+    ctx.fillText(loseReason || "Hazard overwhelmed your foundry suit.", cx, py + 124);
+
+    ctx.fillStyle = "#ffd27d";
+    ctx.font = "bold 17px monospace";
+    ctx.fillText("[PRESS R OR CLICK FOR INSTANT RESTART]", cx, py + 216);
+  }
+
   ctx.restore();
 }
