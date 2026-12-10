@@ -25,6 +25,24 @@ const gameState = {
 };
 
 let lastTimestamp = 0;
+const particles = [];
+
+function spawnParticles(x, y, color, count = 14, speed = 130) {
+  for (let i = 0; i < count; i++) {
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
+    const mag = speed * (0.4 + Math.random() * 0.7);
+    particles.push({
+      x,
+      y,
+      vx: Math.cos(angle) * mag,
+      vy: Math.sin(angle) * mag - 35,
+      life: 0.45 + Math.random() * 0.25,
+      maxLife: 0.7,
+      color,
+      size: 2 + Math.random() * 2.5,
+    });
+  }
+}
 
 initInput(canvas);
 
@@ -39,7 +57,8 @@ function loadStage(index) {
 function restartCurrentOrFull() {
   if (gameState.mode === "win") {
     gameState.totalTime = 0;
-    loadStage(0);
+    particles.length = 0;
+  loadStage(0);
   } else {
     loadStage(gameState.stageIndex);
   }
@@ -92,6 +111,7 @@ function handleInteraction() {
     if (res === "tripped") {
       gameState.bannerText = `${mech.label} TRIPPED at ${Math.round(mech.temp)}°C!`;
       sfx.latchTripped();
+      spawnParticles(mech.anchorX + mech.side * 55, mech.anchorY - 36, '#57f287', 18, 160);
     } else if (res === "bent") {
       gameState.bannerText = `${mech.label} bent across molten slag — watch heat threshold!`;
       sfx.bend();
@@ -111,6 +131,7 @@ function handleInteraction() {
     } else if (res === "drained") {
       gameState.bannerText = "DRAIN VALVE PULLED — quench water pumped down!";
       sfx.drain();
+      spawnParticles(lever.x, lever.y - 20, '#55d8ff', 16, 140);
     }
   }
 }
@@ -189,6 +210,14 @@ function update(dt) {
   }
 
   player.update(dt, platforms, GAME_WIDTH, GAME_HEIGHT, water);
+  for (let i = particles.length - 1; i >= 0; i--) {
+    const p = particles[i];
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    p.vy += 260 * dt;
+    p.life -= dt;
+    if (p.life <= 0) particles.splice(i, 1);
+  }
 
   for (const stream of streams) {
     stream.update(dt);
@@ -305,6 +334,14 @@ function render(ctx) {
   }
 
   player.render(ctx);
+
+  for (const p of particles) {
+    ctx.save();
+    ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(p.x - p.size * 0.5, p.y - p.size * 0.5, p.size, p.size);
+    ctx.restore();
+  }
 
   // Translucent rising water renders over submerged entities
   water.render(ctx);
