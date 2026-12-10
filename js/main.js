@@ -234,3 +234,79 @@ function update(dt) {
 
   clearFrameInputs();
 }
+
+function drawPlatforms(ctx, platforms) {
+  for (const p of platforms) {
+    ctx.fillStyle = "#3a312c";
+    ctx.fillRect(p.x, p.y, p.w, p.h);
+
+    ctx.fillStyle = "#6c5a4f";
+    ctx.fillRect(p.x, p.y, p.w, 4);
+
+    ctx.fillStyle = "#221b18";
+    for (let rx = p.x + 12; rx < p.x + p.w - 8; rx += 32) {
+      ctx.fillRect(rx, p.y + 8, 4, 4);
+    }
+  }
+}
+
+function render(ctx) {
+  ctx.clearRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  // 1. Foundry background
+  const bg = ctx.createLinearGradient(0, 0, 0, GAME_HEIGHT);
+  bg.addColorStop(0, "#181312");
+  bg.addColorStop(0.7, "#241914");
+  bg.addColorStop(1, "#381c10");
+  ctx.fillStyle = bg;
+  ctx.fillRect(0, 0, GAME_WIDTH, GAME_HEIGHT);
+
+  // 2. Background girder grid
+  ctx.strokeStyle = "rgba(255, 160, 90, 0.06)";
+  ctx.lineWidth = 1;
+  for (let x = 0; x < GAME_WIDTH; x += 60) {
+    ctx.beginPath();
+    ctx.moveTo(x, 0);
+    ctx.lineTo(x, GAME_HEIGHT);
+    ctx.stroke();
+  }
+  for (let y = 0; y < GAME_HEIGHT; y += 60) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.lineTo(GAME_WIDTH, y);
+    ctx.stroke();
+  }
+
+  // 3. Molten ambient glow
+  const glowAlpha = 0.25 + gameState.emberPulse * 0.2;
+  const moltenGlow = ctx.createLinearGradient(0, GAME_HEIGHT - 120, 0, GAME_HEIGHT);
+  moltenGlow.addColorStop(0, "rgba(255, 90, 20, 0)");
+  moltenGlow.addColorStop(1, `rgba(255, 100, 25, ${glowAlpha})`);
+  ctx.fillStyle = moltenGlow;
+  ctx.fillRect(0, GAME_HEIGHT - 120, GAME_WIDTH, 120);
+
+  // 4. World Entities
+  const { platforms, player, streams, mechanisms, levers, crusts, water } = gameState.stage;
+
+  for (const stream of streams) {
+    stream.render(ctx);
+  }
+
+  drawPlatforms(ctx, platforms);
+
+  for (const crust of crusts) {
+    crust.render(ctx);
+  }
+  for (const lever of levers) {
+    lever.render(ctx);
+  }
+  for (const mech of mechanisms) {
+    mech.render(ctx);
+  }
+
+  player.render(ctx);
+
+  // Translucent rising water renders over submerged entities
+  water.render(ctx);
+
+}
