@@ -63,3 +63,35 @@ export function initInput(canvas) {
     input.mouse.isDown = false;
   });
 }
+
+/**
+ * Helpers for readable controls in player/game code
+ */
+export function isMovingLeft() {
+  return input.keys.has("KeyA") || input.keys.has("ArrowLeft");
+}
+
+export function isMovingRight() {
+  return input.keys.has("KeyD") || input.keys.has("ArrowRight");
+}
+
+export function isJumpPressed() {
+  return (
+    input.justPressed.has("KeyW") ||
+    input.justPressed.has("ArrowUp") ||
+    input.justPressed.has("Space")
+  );
+}
+
+export function isInteractPressed() {
+  return input.justPressed.has("KeyE") || input.mouse.justClicked;
+}
+
+/**
+ * Must be called at the end of every update() frame so single-tap actions
+ * only trigger once per key press or mouse click.
+ */
+export function clearFrameInputs() {
+  input.justPressed.clear();
+  input.mouse.justClicked = false;
+}
