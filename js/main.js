@@ -314,6 +314,18 @@ function render(ctx) {
   ctx.fillStyle = moltenGlow;
   ctx.fillRect(0, GAME_HEIGHT - 120, GAME_WIDTH, 120);
 
+  // 3b. Optional Stage 2 split-lane foundry signage
+  if (gameState.stage.laneLabels && gameState.stage.laneLabels.length > 0) {
+    ctx.save();
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    ctx.fillStyle = "rgba(255, 175, 105, 0.36)";
+    for (const lane of gameState.stage.laneLabels) {
+      ctx.fillText(lane.text, lane.x, lane.y);
+    }
+    ctx.restore();
+  }
+
   // 4. World Entities
   const { platforms, player, streams, mechanisms, levers, crusts, water } = gameState.stage;
 

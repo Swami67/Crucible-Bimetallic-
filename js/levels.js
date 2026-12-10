@@ -89,6 +89,11 @@ export const STAGE_DEFS = [
     name: "Smelting Hall Omega",
     subtitle: "Crucible Core",
     hint: "3 tight latches & 2 lower slag gates! Watch cooling crusts and time the 10s surges.",
+    laneLabels: [
+      { x: 142, y: 112, text: "LANE ALPHA" },
+      { x: 480, y: 112, text: "LANE CENTER" },
+      { x: 818, y: 112, text: "LANE OMEGA" },
+    ],
     spawn: { x: 466, y: 450 },
     waterStages: [528, 464, 392, 312, 222],
     surgeInterval: 10.0,
@@ -198,6 +203,7 @@ export function createStageInstance(stageIndex, worldWidth, worldHeight) {
   return {
     def,
     platforms: def.platforms,
+    laneLabels: def.laneLabels || [],
     player,
     ...entities,
   };
