@@ -87,3 +87,21 @@ body {
 .controls-bar strong {
   color: #ffad5c;
 }
+
+@media (max-width: 1000px) {
+  .game-header,
+  .controls-bar,
+  #gameCanvas {
+    width: 100%;
+    max-width: 960px;
+  }
+
+  #gameCanvas {
+    height: auto;
+  }
+}
+
+#gameCanvas:focus {
+  outline: 2px solid #ff9c42;
+  outline-offset: 2px;
+}
