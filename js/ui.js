@@ -38,6 +38,18 @@ export function renderHUD(ctx, { width, stage, water, player, stageTime, bannerT
     ctx.strokeRect(216 + i * 22, 31, 16, 12);
   }
 
+  // 2b. Underwater oxygen warning indicator
+  if (player.oxygen < player.maxOxygen) {
+    const oxyRatio = Math.max(0, player.oxygen / player.maxOxygen);
+    ctx.fillStyle = oxyRatio < 0.35 ? "#ff5c5c" : "#55d8ff";
+    ctx.font = "bold 11px monospace";
+    ctx.fillText(player.isSubmerged ? "O2 LOW!" : "O2:", 300, 42);
+    ctx.fillStyle = "#182430";
+    ctx.fillRect(348, 33, 52, 8);
+    ctx.fillStyle = oxyRatio < 0.35 ? "#ff5252" : "#55d8ff";
+    ctx.fillRect(348, 33, 52 * oxyRatio, 8);
+  }
+
   // 3. 10-second Water Surge Timer Bar (right side)
   const barW = 220;
   const barH = 12;
