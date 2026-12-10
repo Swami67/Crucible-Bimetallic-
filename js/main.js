@@ -53,3 +53,64 @@ restartBtn.addEventListener("click", () => {
 
 // Initialize Stage 1 in the background behind the Title overlay
 loadStage(0);
+
+function handleInteraction() {
+  const { player, mechanisms, levers, water } = gameState.stage;
+  const refX = input.mouse.justClicked ? input.mouse.x : player.centerX;
+  const refY = input.mouse.justClicked ? input.mouse.y : player.centerY;
+
+  const candidates = [];
+
+  for (const mech of mechanisms) {
+    if (mech.canInteract(player, input.mouse)) {
+      candidates.push({
+        kind: "mech",
+        item: mech,
+        d: Math.hypot(mech.anchorX - refX, mech.anchorY - refY),
+      });
+    }
+  }
+
+  for (const lever of levers) {
+    if (lever.canInteract(player)) {
+      candidates.push({
+        kind: "lever",
+        item: lever,
+        d: Math.hypot(lever.x - refX, lever.y - 18 - refY),
+      });
+    }
+  }
+
+  if (candidates.length === 0) return;
+
+  candidates.sort((a, b) => a.d - b.d);
+  const chosen = candidates[0];
+
+  if (chosen.kind === "mech") {
+    const mech = chosen.item;
+    const res = mech.interact();
+    if (res === "tripped") {
+      gameState.bannerText = `${mech.label} TRIPPED at ${Math.round(mech.temp)}°C!`;
+      sfx.latchTripped();
+    } else if (res === "bent") {
+      gameState.bannerText = `${mech.label} bent across molten slag — watch heat threshold!`;
+      sfx.bend();
+    } else if (res === "retracted") {
+      gameState.bannerText = `${mech.label} pulled out to cool down.`;
+      sfx.bend();
+    }
+  } else {
+    const lever = chosen.item;
+    const res = lever.interact(water);
+    if (res === "gate_opened") {
+      gameState.bannerText = `${lever.label} OPENED — molten slag flowing!`;
+      sfx.leverPull();
+    } else if (res === "gate_closed") {
+      gameState.bannerText = `${lever.label} CLOSED — slag flow stopped.`;
+      sfx.leverPull();
+    } else if (res === "drained") {
+      gameState.bannerText = "DRAIN VALVE PULLED — quench water pumped down!";
+      sfx.drain();
+    }
+  }
+}
