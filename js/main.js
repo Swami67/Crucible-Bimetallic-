@@ -213,5 +213,24 @@ function update(dt) {
     handleInteraction();
   }
 
+  // Check Lose Conditions
+  if (player.hp <= 0) {
+    gameState.mode = "lose";
+    gameState.loseReason = "Thermal suit ruptured on hardened cooling slag crusts!";
+    sfx.gameOver();
+  } else if (player.oxygen <= 0) {
+    gameState.mode = "lose";
+    gameState.loseReason = "Drowned in rising quench water!";
+    sfx.gameOver();
+  } else if (mechanisms.every((m) => m.tripped)) {
+    // Check Stage Clear / Win Condition
+    sfx.stageClear();
+    if (gameState.stageIndex + 1 < STAGE_DEFS.length) {
+      gameState.mode = "stage_clear";
+    } else {
+      gameState.mode = "win";
+    }
+  }
+
   clearFrameInputs();
 }
