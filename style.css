@@ -1,0 +1,15 @@
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at center, #231815 0%, #0e0b0a 100%);
+  color: #f4e8d8;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+}
