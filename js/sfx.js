@@ -41,3 +41,16 @@ function playTone({ freq = 440, endFreq = null, duration = 0.12, type = "triangl
     // Ignore audio errors if browser blocks autoplay
   }
 }
+
+export const sfx = {
+  jump() {
+    playTone({ freq: 210, endFreq: 390, duration: 0.1, type: "sine", gain: 0.08 });
+  },
+  bend() {
+    playTone({ freq: 180, endFreq: 260, duration: 0.12, type: "sawtooth", gain: 0.06 });
+  },
+  latchTripped() {
+    playTone({ freq: 520, endFreq: 880, duration: 0.16, type: "triangle", gain: 0.14 });
+    setTimeout(() => playTone({ freq: 880, endFreq: 1180, duration: 0.18, type: "sine", gain: 0.12 }), 70);
+  },
+};
