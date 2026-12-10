@@ -8,7 +8,28 @@
 </head>
 <body>
   <main class="game-shell">
-    <!-- Canvas placeholder -->
+    <header class="game-header">
+      <div class="title-group">
+        <h1>CRUCIBLE BIMETALLIC LOGIC</h1>
+        <span class="subtitle">Foundry Smelting Halls — 2-Stage Challenge</span>
+      </div>
+      <div class="header-actions">
+        <button id="restartBtn" type="button" title="Instant Restart (R)">Restart Stage [R]</button>
+      </div>
+    </header>
+
+    <!-- The 960x540 HTML5 Canvas where the entire 2D foundry world is drawn -->
+    <canvas id="gameCanvas" width="960" height="540"></canvas>
+
+    <footer class="controls-bar">
+      <span><strong>Move:</strong> A / D or Arrow Keys</span>
+      <span><strong>Jump:</strong> W / Up / Space</span>
+      <span><strong>Bend Strip / Pull Lever:</strong> E or Mouse Click</span>
+      <span><strong>Instant Restart:</strong> R</span>
+    </footer>
   </main>
+
+  <!-- ES Module entry point -->
+  <script type="module" src="js/main.js"></script>
 </body>
 </html>
