@@ -139,3 +139,61 @@ export class WaterSystem {
     ctx.restore();
   }
 }
+
+/**
+ * Lower control levers located in the lower foundry levels.
+ * Rising water submerges them every 10 seconds, locking them until drained.
+ * - kind: "slag_gate" toggles target molten stream(s) on/off
+ * - kind: "drain" pumps the quench water down by one surge level
+ */
+export class ControlLever {
+  constructor({
+    id,
+    x,
+    y,
+    kind = "slag_gate",
+    label = "GATE LEVER",
+    targetStreams = [],
+    initialOn = false,
+  }) {
+    this.id = id;
+    this.x = x;
+    this.y = y; // Bottom base sits on platform surface
+    this.kind = kind;
+    this.label = label;
+    this.targetStreams = targetStreams;
+    this.isOn = initialOn;
+
+    this.isSubmerged = false;
+    this.isPlayerNear = false;
+    this.cooldown = 0;
+  }
+
+  canInteract(player) {
+    if (this.isSubmerged || this.cooldown > 0) return false;
+    return dist(player.centerX, player.centerY, this.x, this.y - 18) <= 78;
+  }
+
+  interact(waterSystem) {
+    if (this.isSubmerged || this.cooldown > 0) return null;
+
+    if (this.kind === "slag_gate") {
+      this.isOn = !this.isOn;
+      for (const stream of this.targetStreams) {
+        stream.active = this.isOn;
+      }
+      this.cooldown = 0.25;
+      return this.isOn ? "gate_opened" : "gate_closed";
+    }
+
+    if (this.kind === "drain") {
+      this.isOn = !this.isOn;
+      this.cooldown = 1.6;
+      waterSystem.drainOneLevel();
+      return "drained";
+    }
+
+    return null;
+  }
+
+}
