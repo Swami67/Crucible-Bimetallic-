@@ -1,0 +1,17 @@
+{
+  "name": "crucible-bimetallic-logic",
+  "version": "1.0.0",
+  "description": "2D HTML5 Canvas logic-platformer featuring molten-slag bimetallic mechanisms, 10-second rising water surges, and cooling slag crusts.",
+  "private": true,
+  "scripts": {
+    "start": "python -m http.server 8080"
+  },
+  "keywords": [
+    "html5-canvas",
+    "logic-game",
+    "2d-platformer",
+    "foundry"
+  ],
+  "author": "Swami67",
+  "license": "MIT"
+}
