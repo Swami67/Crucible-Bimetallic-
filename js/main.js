@@ -309,4 +309,50 @@ function render(ctx) {
   // Translucent rising water renders over submerged entities
   water.render(ctx);
 
+  // 5. Mouse aim reticle
+  ctx.save();
+  ctx.strokeStyle = "rgba(255, 180, 100, 0.65)";
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.arc(input.mouse.x, input.mouse.y, 7, 0, Math.PI * 2);
+  ctx.stroke();
+  ctx.restore();
+
+  // 6. Top HUD
+  renderHUD(ctx, {
+    width: GAME_WIDTH,
+    stage: gameState.stage,
+    water,
+    player,
+    stageTime: gameState.stageTime,
+    bannerText: gameState.bannerText,
+  });
+
+  // 7. Title / Stage Clear / Win / Lose Overlays
+  if (gameState.mode !== "playing") {
+    renderOverlay(ctx, {
+      width: GAME_WIDTH,
+      height: GAME_HEIGHT,
+      mode: gameState.mode,
+      stageDef: gameState.stage.def,
+      loseReason: gameState.loseReason,
+      totalTime: gameState.totalTime,
+    });
+  }
 }
+
+function gameLoop(timestamp) {
+  if (lastTimestamp === 0) {
+    lastTimestamp = timestamp;
+  }
+
+  const dt = Math.min((timestamp - lastTimestamp) / 1000, 0.05);
+  lastTimestamp = timestamp;
+
+  update(dt);
+  render(ctx);
+
+  requestAnimationFrame(gameLoop);
+}
+
+requestAnimationFrame(gameLoop);
