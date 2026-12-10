@@ -273,3 +273,54 @@ export class ControlLever {
     ctx.restore();
   }
 }
+
+/**
+ * Cooling slag crusts that form on catwalks or cycle between molten warning and hardened sharp crust.
+ * Touching an active hardened crust damages player suit integrity and knocks them back.
+ */
+export class SlagCrust {
+  constructor({
+    x,
+    y, // y of platform top surface
+    w = 56,
+    h = 14,
+    mode = "static", // "static" (always crust) or "cycling" (warms up -> hardens -> crumbles)
+    cycleDuration = 7.0,
+    phaseOffset = 0,
+  }) {
+    this.x = x;
+    this.y = y - h;
+    this.w = w;
+    this.h = h;
+    this.mode = mode;
+    this.cycleDuration = cycleDuration;
+    this.timer = phaseOffset;
+    this.state = mode === "static" ? "crust" : "dormant"; // "dormant" | "warning" | "crust"
+  }
+
+  get isHazardous() {
+    return this.state === "crust";
+  }
+
+  getHitbox() {
+    return { x: this.x + 4, y: this.y + 2, w: this.w - 8, h: this.h - 2 };
+  }
+
+  update(dt) {
+    if (this.mode === "static") {
+      this.state = "crust";
+      return;
+    }
+
+    this.timer = (this.timer + dt) % this.cycleDuration;
+    const ratio = this.timer / this.cycleDuration;
+
+    if (ratio < 0.35) {
+      this.state = "dormant";
+    } else if (ratio < 0.55) {
+      this.state = "warning";
+    } else {
+      this.state = "crust";
+    }
+  }
+}
