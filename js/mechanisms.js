@@ -66,3 +66,61 @@ export class MoltenStream {
     ctx.restore();
   }
 }
+
+/**
+ * A bimetallic thermal strip anchored next to a molten-slag stream.
+ * - Press E (or Click) near the strip to bend it across the molten slag.
+ * - While bent across an active stream, its temperature rises.
+ * - When temperature is inside [minTemp, maxTemp], press E (or Click) to trip the circuit latch!
+ * - If it overheats above maxTemp, press E (or Click) to pull it out and cool down.
+ */
+export class BimetallicMechanism {
+  constructor({
+    id,
+    anchorX,
+    anchorY,
+    side = 1,          // 1 = strip extends right toward slag; -1 = extends left
+    length = 86,
+    minTemp = 400,
+    maxTemp = 475,
+    coolRate = 75,
+    stream = null,
+    label = "LATCH",
+  }) {
+    this.id = id;
+    this.anchorX = anchorX;
+    this.anchorY = anchorY;
+    this.side = side;
+    this.length = length;
+    this.minTemp = minTemp;
+    this.maxTemp = maxTemp;
+    this.coolRate = coolRate;
+    this.stream = stream;
+    this.label = label;
+
+    this.temp = AMBIENT_TEMP;
+    this.bentIntoSlag = false;
+    this.bendProgress = 0; // 0 = retracted/cooling, 1 = bent across molten slag
+    this.tripped = false;
+    this.isPlayerNear = false;
+    this.flashTimer = 0;
+  }
+
+  get inThreshold() {
+    return this.temp >= this.minTemp && this.temp <= this.maxTemp;
+  }
+
+  get isOverheated() {
+    return this.temp > this.maxTemp;
+  }
+
+  canInteract(player, mouse) {
+    if (this.tripped) return false;
+    const nearPlayer = dist(player.centerX, player.centerY, this.anchorX, this.anchorY) <= 85;
+    if (!nearPlayer) return false;
+
+    // If interacting by mouse click, allow if mouse is reasonably close to the rig or player
+    return true;
+  }
+
+}
