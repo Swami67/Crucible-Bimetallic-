@@ -153,4 +153,69 @@ export class Player {
     }
   }
 
+  render(ctx) {
+    // Blink during post-hit invulnerability
+    if (this.invulnTimer > 0 && Math.floor(this.invulnTimer * 16) % 2 === 0) {
+      return;
+    }
+
+    // Visual interaction pulse ring
+    if (this.interactPulse > 0) {
+      const progress = 1 - this.interactPulse / 0.22;
+      const radius = 26 + progress * 34;
+      ctx.save();
+      ctx.strokeStyle = `rgba(255, 190, 90, ${1 - progress})`;
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(this.centerX, this.centerY, radius, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    ctx.save();
+
+    // Heat-resistant foundry suit body
+    ctx.fillStyle = "#d97b29";
+    ctx.fillRect(this.x + 3, this.y + 14, this.w - 6, this.h - 20);
+
+    // Boots
+    ctx.fillStyle = "#2b2523";
+    ctx.fillRect(this.x + 4, this.y + this.h - 8, 8, 8);
+    ctx.fillRect(this.x + this.w - 12, this.y + this.h - 8, 8, 8);
+
+    // Helmet
+    ctx.fillStyle = "#f0b949";
+    ctx.fillRect(this.x + 2, this.y, this.w - 4, 15);
+
+    // Reflective visor
+    ctx.fillStyle = "#6de2ff";
+    const visorX = this.facing === 1 ? this.x + 12 : this.x + 4;
+    ctx.fillRect(visorX, this.y + 5, 12, 6);
+
+    // Insulated tongs aimed toward mouse cursor
+    const angle = Math.atan2(input.mouse.y - this.centerY, input.mouse.x - this.centerX);
+    ctx.translate(this.centerX, this.centerY + 2);
+    ctx.rotate(angle);
+    ctx.fillStyle = "#8a99a8";
+    ctx.fillRect(8, -2, 16, 4);
+    ctx.fillStyle = "#ff9c42";
+    ctx.fillRect(22, -4, 4, 8);
+
+    ctx.restore();
+
+    // Underwater oxygen gauge above player when submerged or recovering
+    if (this.oxygen < this.maxOxygen) {
+      ctx.save();
+      const bw = 36;
+      const bh = 6;
+      const bx = this.centerX - bw * 0.5;
+      const by = this.y - 14;
+      ctx.fillStyle = "rgba(10, 20, 32, 0.85)";
+      ctx.fillRect(bx - 1, by - 1, bw + 2, bh + 2);
+      const ratio = this.oxygen / this.maxOxygen;
+      ctx.fillStyle = ratio < 0.35 ? "#ff5c5c" : "#55d8ff";
+      ctx.fillRect(bx, by, bw * ratio, bh);
+      ctx.restore();
+    }
+  }
 }
