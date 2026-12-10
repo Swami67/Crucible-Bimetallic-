@@ -114,3 +114,104 @@ function handleInteraction() {
     }
   }
 }
+
+function update(dt) {
+  gameState.elapsedTime += dt;
+  gameState.emberPulse = (Math.sin(gameState.elapsedTime * 3) + 1) * 0.5;
+
+  // Instant restart key works anytime outside title screen
+  if (input.justPressed.has("KeyR") && gameState.mode !== "title") {
+    restartCurrentOrFull();
+    clearFrameInputs();
+    return;
+  }
+
+  // Handle menu / transition screens
+  if (gameState.mode === "title") {
+    if (
+      input.justPressed.has("Space") ||
+      input.justPressed.has("Enter") ||
+      input.mouse.justClicked
+    ) {
+      gameState.totalTime = 0;
+      loadStage(0);
+      gameState.mode = "playing";
+    }
+    clearFrameInputs();
+    return;
+  }
+
+  if (gameState.mode === "stage_clear") {
+    if (
+      input.justPressed.has("Space") ||
+      input.justPressed.has("Enter") ||
+      input.mouse.justClicked
+    ) {
+      loadStage(1);
+      gameState.mode = "playing";
+    }
+    clearFrameInputs();
+    return;
+  }
+
+  if (gameState.mode === "win") {
+    if (
+      input.justPressed.has("Space") ||
+      input.justPressed.has("Enter") ||
+      input.mouse.justClicked
+    ) {
+      gameState.totalTime = 0;
+      loadStage(0);
+      gameState.mode = "playing";
+    }
+    clearFrameInputs();
+    return;
+  }
+
+  if (gameState.mode === "lose") {
+    if (input.mouse.justClicked || input.justPressed.has("Space") || input.justPressed.has("Enter")) {
+      loadStage(gameState.stageIndex);
+      gameState.mode = "playing";
+    }
+    clearFrameInputs();
+    return;
+  }
+
+  // Active gameplay update
+  const { platforms, player, streams, mechanisms, levers, crusts, water } = gameState.stage;
+  gameState.stageTime += dt;
+  gameState.totalTime += dt;
+
+  water.update(dt);
+  if (water.justSurged) {
+    gameState.bannerText = `WATER SURGE ${water.surgeIndex}/${water.maxSurgeIndex}! Lower levers submerging!`;
+    sfx.waterSurge();
+  }
+
+  player.update(dt, platforms, GAME_WIDTH, GAME_HEIGHT, water);
+
+  for (const stream of streams) {
+    stream.update(dt);
+  }
+  for (const mech of mechanisms) {
+    mech.update(dt, player);
+  }
+  for (const lever of levers) {
+    lever.update(dt, player, water);
+  }
+  for (const crust of crusts) {
+    crust.update(dt);
+    if (crust.checkCollision(player)) {
+      const hit = player.takeDamage(crust.x + crust.w * 0.5);
+      if (hit) {
+        gameState.bannerText = "OUCH! Avoid hardened cooling slag crusts!";
+      }
+    }
+  }
+
+  if (isInteractPressed()) {
+    handleInteraction();
+  }
+
+  clearFrameInputs();
+}
