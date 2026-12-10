@@ -85,3 +85,61 @@ export function renderHUD(ctx, { width, stage, water, player, stageTime, bannerT
 
   ctx.restore();
 }
+
+export function renderOverlay(ctx, { width, height, mode, stageDef, loseReason, totalTime }) {
+  ctx.save();
+
+  // Dim backdrop
+  ctx.fillStyle = "rgba(10, 8, 7, 0.78)";
+  ctx.fillRect(0, 0, width, height);
+
+  // Central panel
+  const pw = 580;
+  const ph = 290;
+  const px = (width - pw) * 0.5;
+  const py = (height - ph) * 0.5;
+
+  ctx.fillStyle = "#1d1613";
+  ctx.fillRect(px, py, pw, ph);
+
+  let accent = "#ff9c42";
+  if (mode === "win" || mode === "stage_clear") accent = "#57f287";
+  if (mode === "lose") accent = "#ff5252";
+
+  ctx.strokeStyle = accent;
+  ctx.lineWidth = 2.5;
+  ctx.strokeRect(px, py, pw, ph);
+
+  ctx.textAlign = "center";
+  const cx = width * 0.5;
+
+  if (mode === "title") {
+    ctx.fillStyle = "#ff9c42";
+    ctx.font = "bold 28px 'Segoe UI', sans-serif";
+    ctx.fillText("CRUCIBLE BIMETALLIC LOGIC", cx, py + 58);
+
+    ctx.fillStyle = "#e6d8ca";
+    ctx.font = "15px 'Segoe UI', sans-serif";
+    ctx.fillText("1. Pull lower SLAG GATE & DRAIN levers before 10s water surges submerge them.", cx, py + 110);
+    ctx.fillText("2. Bend bimetallic strips across molten slag & snap latches inside the green heat zone.", cx, py + 140);
+    ctx.fillText("3. Avoid hardened cooling slag crusts and rising quench water across 2 stages.", cx, py + 170);
+
+    ctx.fillStyle = "#57f287";
+    ctx.font = "bold 17px monospace";
+    ctx.fillText("[PRESS SPACE / ENTER OR CLICK TO START]", cx, py + 236);
+  } else if (mode === "stage_clear") {
+    ctx.fillStyle = "#57f287";
+    ctx.font = "bold 28px 'Segoe UI', sans-serif";
+    ctx.fillText(`STAGE ${stageDef.number} COMPLETE!`, cx, py + 68);
+
+    ctx.fillStyle = "#e6d8ca";
+    ctx.font = "16px 'Segoe UI', sans-serif";
+    ctx.fillText(`${stageDef.name} circuits stabilized.`, cx, py + 118);
+    ctx.fillText("Next: Stage 2 — Smelting Hall Omega (Crucible Core)", cx, py + 152);
+
+    ctx.fillStyle = "#ffd27d";
+    ctx.font = "bold 17px monospace";
+    ctx.fillText("[PRESS SPACE / ENTER OR CLICK FOR STAGE 2]", cx, py + 225);
+  } else if (mode === "win") {
+  ctx.restore();
+}
