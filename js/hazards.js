@@ -323,4 +323,57 @@ export class SlagCrust {
       this.state = "crust";
     }
   }
+
+  checkCollision(player) {
+    if (!this.isHazardous) return false;
+    return rectsOverlap(player, this.getHitbox());
+  }
+
+  render(ctx) {
+    ctx.save();
+
+    if (this.state === "dormant") {
+      // Faint scorch mark on catwalk
+      ctx.fillStyle = "rgba(80, 40, 20, 0.35)";
+      ctx.fillRect(this.x, this.y + this.h - 3, this.w, 3);
+      ctx.restore();
+      return;
+    }
+
+    if (this.state === "warning") {
+      // Glowing molten puddle cooling into crust (safe for a moment, visual telegraph)
+      const pulse = 0.5 + 0.5 * Math.sin(this.timer * 18);
+      ctx.fillStyle = `rgba(255, 120, 30, ${0.45 + pulse * 0.4})`;
+      ctx.fillRect(this.x, this.y + this.h - 6, this.w, 6);
+
+      ctx.font = "bold 9px monospace";
+      ctx.textAlign = "center";
+      ctx.fillStyle = "#ffb86c";
+      ctx.fillText("COOLING...", this.x + this.w * 0.5, this.y - 2);
+      ctx.restore();
+      return;
+    }
+
+    // Active hardened jagged slag crust!
+    ctx.fillStyle = "#2b211e";
+    ctx.beginPath();
+    ctx.moveTo(this.x, this.y + this.h);
+    const spikes = Math.max(4, Math.floor(this.w / 11));
+    const step = this.w / spikes;
+    for (let i = 0; i <= spikes; i++) {
+      const px = this.x + i * step;
+      const py = i % 2 === 0 ? this.y + 4 : this.y - 2;
+      ctx.lineTo(px, py);
+    }
+    ctx.lineTo(this.x + this.w, this.y + this.h);
+    ctx.closePath();
+    ctx.fill();
+
+    // Glowing cooling ember cracks inside the crust
+    ctx.strokeStyle = "#ff5b2e";
+    ctx.lineWidth = 1.6;
+    ctx.stroke();
+
+    ctx.restore();
+  }
 }
