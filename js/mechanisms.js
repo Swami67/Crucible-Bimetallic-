@@ -249,6 +249,81 @@ export class BimetallicMechanism {
     ctx.quadraticCurveTo(ctrlX, ctrlY, tipX, tipY);
     ctx.stroke();
 
+    // 4. Temperature gauge bar with exact threshold bracket
+    const barW = 92;
+    const barH = 10;
+    const barX = this.anchorX - barW * 0.5;
+    const barY = this.anchorY - 76;
+
+    // Bar background
+    ctx.fillStyle = "rgba(15, 12, 10, 0.88)";
+    ctx.fillRect(barX - 2, barY - 2, barW + 4, barH + 4);
+
+    // Target threshold window highlight (green zone)
+    const minRatio = this.minTemp / MAX_TEMP;
+    const maxRatio = this.maxTemp / MAX_TEMP;
+    ctx.fillStyle = "rgba(70, 232, 140, 0.32)";
+    ctx.fillRect(
+      barX + minRatio * barW,
+      barY,
+      (maxRatio - minRatio) * barW,
+      barH
+    );
+
+    // Current temperature fill
+    const fillRatio = Math.min(1, this.temp / MAX_TEMP);
+    ctx.fillStyle = this.tripped
+      ? "#46e88c"
+      : this.inThreshold
+      ? "#57f287"
+      : this.isOverheated
+      ? "#ff4d4d"
+      : "#ff9c42";
+    ctx.fillRect(barX, barY + 2, fillRatio * barW, barH - 4);
+
+    // Threshold bracket lines
+    ctx.strokeStyle = "#57f287";
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(
+      barX + minRatio * barW,
+      barY - 1,
+      (maxRatio - minRatio) * barW,
+      barH + 2
+    );
+
+    // Temperature & status text
+    ctx.font = "bold 11px monospace";
+    ctx.textAlign = "center";
+    if (this.tripped) {
+      ctx.fillStyle = "#57f287";
+      ctx.fillText(`${this.label}: TRIPPED`, this.anchorX, barY - 6);
+    } else if (this.inThreshold) {
+      ctx.fillStyle = "#ffe066";
+      ctx.fillText(`${Math.round(this.temp)}°C [LATCH NOW!]`, this.anchorX, barY - 6);
+    } else if (this.isOverheated) {
+      ctx.fillStyle = "#ff5e5e";
+      ctx.fillText(`${Math.round(this.temp)}°C OVERHEAT!`, this.anchorX, barY - 6);
+    } else {
+      ctx.fillStyle = "#e6d8ca";
+      ctx.fillText(
+        `${Math.round(this.temp)}°C (${this.minTemp}-${this.maxTemp}°)`,
+        this.anchorX,
+        barY - 6
+      );
+    }
+
+    // 5. Contextual prompt when player is close enough to interact
+    if (this.isPlayerNear) {
+      ctx.font = "bold 11px 'Segoe UI', sans-serif";
+      ctx.fillStyle = this.inThreshold ? "#57f287" : "#ffd27d";
+      const prompt = this.inThreshold
+        ? "[E / Click] SNAP LATCH!"
+        : this.bentIntoSlag
+        ? "[E / Click] Pull Out to Cool"
+        : "[E / Click] Bend Into Slag";
+      ctx.fillText(prompt, this.anchorX, this.anchorY + 34);
+    }
+
     ctx.restore();
   }
 }
