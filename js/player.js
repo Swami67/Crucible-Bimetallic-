@@ -53,4 +53,36 @@ export class Player {
     return this.y + this.h * 0.5;
   }
 
+  takeDamage(sourceCenterX) {
+    if (this.invulnTimer > 0 || this.hp <= 0) return false;
+    this.hp -= 1;
+    this.invulnTimer = 1.1;
+    const pushDir = this.centerX < sourceCenterX ? -1 : 1;
+    this.knockbackVx = pushDir * 240;
+    this.vy = -290;
+    this.onGround = false;
+    sfx.damage();
+    return true;
+  }
+
+  update(dt, platforms, worldWidth, worldHeight, waterSystem) {
+    if (this.invulnTimer > 0) {
+      this.invulnTimer = Math.max(0, this.invulnTimer - dt);
+    }
+
+    // Water checks
+    const feetInWater = waterSystem
+      ? waterSystem.isPointSubmerged(this.y + this.h - 6)
+      : false;
+    this.isSubmerged = waterSystem
+      ? waterSystem.isPointSubmerged(this.y + 14)
+      : false;
+
+    if (this.isSubmerged) {
+      this.oxygen = Math.max(0, this.oxygen - dt);
+    } else {
+      this.oxygen = Math.min(this.maxOxygen, this.oxygen + dt * 2.2);
+    }
+
+  }
 }
