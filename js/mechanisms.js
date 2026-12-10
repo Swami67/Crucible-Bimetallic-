@@ -123,4 +123,48 @@ export class BimetallicMechanism {
     return true;
   }
 
+  /**
+   * Called when player presses E or clicks while near this mechanism.
+   * Returns a string event ("tripped", "bent", "retracted") for feedback/HUD.
+   */
+  interact() {
+    if (this.tripped) return null;
+
+    // If currently inside the exact heat threshold window, trip the circuit latch!
+    if (this.inThreshold) {
+      this.tripped = true;
+      this.bentIntoSlag = false;
+      this.flashTimer = 0.5;
+      return "tripped";
+    }
+
+    // Otherwise toggle whether the strip is bent across the molten slag stream
+    this.bentIntoSlag = !this.bentIntoSlag;
+    return this.bentIntoSlag ? "bent" : "retracted";
+  }
+
+  update(dt, player) {
+    this.isPlayerNear =
+      !this.tripped &&
+      dist(player.centerX, player.centerY, this.anchorX, this.anchorY) <= 85;
+
+    if (this.flashTimer > 0) {
+      this.flashTimer = Math.max(0, this.flashTimer - dt);
+    }
+
+    // Smoothly animate physical strip bending
+    const targetBend = this.bentIntoSlag ? 1 : 0;
+    this.bendProgress += (targetBend - this.bendProgress) * Math.min(1, dt * 10);
+
+    // Thermal simulation: heats when bent across an active molten-slag stream, otherwise cools
+    if (!this.tripped) {
+      const streamActive = this.stream ? this.stream.active : false;
+      if (this.bentIntoSlag && streamActive && this.bendProgress > 0.65) {
+        this.temp = Math.min(MAX_TEMP, this.temp + this.stream.heatRate * dt);
+      } else {
+        this.temp = Math.max(AMBIENT_TEMP, this.temp - this.coolRate * dt);
+      }
+    }
+  }
+
 }
